@@ -16,7 +16,7 @@
 
 ### Completato
 - Chiarito il ricarico di `30 ml · PP · NBN` per Bettina: `ricarico_costi_ind` 30% + `ricarico_vendite` `doppio80` = ×3,6 (+260%); campo "Ricarico vendite" 180/160/140 non usato dalle prime 3 fasce (verifica formule Excel). Bozza mail pronta.
-- Aggiunte 3 righe alla legenda in `app/src/pages/AdminPage.tsx`; commit `d470a59`, merge `5895d57`, push OK, `0 0` vs `origin/main`.
+- Commits della sessione: `d470a59` (legenda), merge `5895d57` (snapshot costi), `ecbbb07` (documentazione); tutto pushato su `origin/main`, verifica finale `0 0` e working tree pulita.
 - Verifiche da `app/`: `npm test` (1932 legacy + 5104 costi correnti + costs + imballi), `npm run typecheck`, `npm run build` OK.
 - Stato DB live verificato in lettura: 120 config, 5 materiali, 3 colori, 12 capacità, 11 fasce, 5 profili, imballi fissi valorizzati, costi orari 40/20/15.
 - Documentazione allineata ai fatti: `README.md`, `docs/overview.md`, `docs/project/overview.md`, `docs/project/runbook.md`, `docs/project/project-status.json`, `docs/changelog.md`, `PROJECT_AI_NOTES.md`.
@@ -32,4 +32,4 @@
 - Nota sicurezza: la select REST su `imballo_fissi` risponde anche con anon key (RLS select non restrittiva).
 
 ### Prossimo step operativo
-- Confermare con l'utente ruolo di Bettina (admin vs commerciale) e indirizzo email, poi procedere con accesso rete + account e smoke test. Non toccare auth/deploy/infra/secrets senza conferma esplicita.
+- Ricevere l'Excel aggiornato da Federico e la conferma del costo master CUSTOM (oggi 30); poi preparare il prospetto finale delle variazioni di prezzo per la validazione cliente e applicare la migration `0008` solo con gate umano.

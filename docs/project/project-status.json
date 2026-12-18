@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-18T00:00:00.000Z",
+  "updated_at": "2026-12-18T10:46:28.000Z",
   "state": "active",
   "phase": "Validazione cliente",
-  "next_action": "Accesso Bettina completato (VPN aziendale già disponibile, password verificata il 18/12, ruolo admin). Prossimi: Excel aggiornato da Federico, conferma master CUSTOM, migration 0008 con gate umano."
+  "next_action": "Ricevere Excel aggiornato da Federico e conferma costo master CUSTOM (oggi 30); preparare prospetto variazioni prezzo per validazione cliente; applicare migration 0008 solo con gate umano."
 }
