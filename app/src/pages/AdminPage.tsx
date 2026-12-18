@@ -1380,6 +1380,9 @@ export default function AdminPage() {
               • <strong>percentuale</strong>: prezzo = costo + costo × ricarico%<br/>
               • <strong>doppio80</strong>: prezzo = costo × 2 + (costo × 2 × 0,8)
               = costo × 3,6 (usata nelle prime fasce di quantità).<br/>
+              Con <strong>doppio80</strong> il campo "Ricarico vendite" della
+              fascia (es. 180/160/140) non viene applicato: il prezzo è sempre
+              costo × 3,6 (+260%).<br/>
               Sfrido già incluso nel calcolo unitario.
             </p>
           </div>
