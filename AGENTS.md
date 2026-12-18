@@ -12,36 +12,24 @@
 - Use `PROJECT_AI_NOTES.md` to track decisions, checkpoints, and pending items across sessions.
 - If you use custom commands in your OpenCode setup, document project-specific ones here or in the repository docs.
 
-## Current Focus — 2026-11-17
+## Current Focus — 2026-12-18
 
 ### Completato
-- Sessione 2026-11-10: costi orari globali resi unici e non modificabili per-variante (tipocheck, test, build OK).
-- Sessione 2026-11-09: 5 commit già pushati su `origin/main` (allineato 0/0).
-- Sessione 2026-11-17: diagnosi problema PETG/PE PCR/400 ml — causa = `listino_configs` mancanti (dati non caricati), non bug di codice; flusso `getConfig` → `PriceSearchPage` si comporta correttamente.
-- Sessione 2026-11-17: creata migration `supabase/migrations/0009_listino_configs_petg_pepcr_biobased.sql` (72 INSERT PETG/PE_PCR/BIOBASED × 12 capacità × colori NBN/COL).
-- Sessione 2026-11-17: aggiornato `supabase/seed/listino_seed.json` (116 configs totali) e `supabase/seed/seed.sql` rigenerato con `scripts/seed_listino.py`.
-- Sessione 2026-11-17: commit `db01d7e` pushato su `origin/main` (5 file, 3556 insertions, 4 deletions, 0/0 vs upstream).
-- Sessione 2026-11-17: migration 0009 applicata al DB on-prem live (psql: INSERT 0 72).
-- Sessione 2026-11-17: creata migration `supabase/migrations/0010_listino_configs_400ml_pp_pe.sql` (4 INSERT PP/PE × 400 ml × NBN/COL, `ON CONFLICT DO NOTHING`).
-- Sessione 2026-11-17: conferma funzionale ricevuta da Federico — "Per il formato 400 ml usa il 350." Regola di eredità parametri dal 300/350 confermata.
-- Sessione 2026-11-17: migration 0010 applicata al DB on-prem live; verifica finale 10 combinazioni per label='400' (peso 38.0, velocità 350.0).
-- Sessione 2026-11-17: combinazione UI "PP → Non bianco / neutro → 400 ml" confermata funzionante.
-- Sessione 2026-11-17: aggiornato `PROJECT_AI_NOTES.md` (esito migration 0009/0010, decisione Federico, riferimenti operativi on-prem).
-- Sessione 2026-11-17: aggiornata bozza mail a Federico (versione non tecnica pronta).
-- Costi imballo €/pezzo caricati in admin da Federico: allineato ≤125 ml 0,00375; rinfusa ≤125 ml 0,005; allineato >125 ml 0,005; rinfusa >125 ml 0,0075.
-- Master color CUSTOM valorizzato a 30 (da confermare/ritoccare da Federico).
-- typecheck OK, npm test OK (1932/1932 + 1936/1936 + costs + imballi), build OK.
+- Chiarito il ricarico di `30 ml · PP · NBN` per Bettina: `ricarico_costi_ind` 30% + `ricarico_vendite` `doppio80` = ×3,6 (+260%); campo "Ricarico vendite" 180/160/140 non usato dalle prime 3 fasce (verifica formule Excel). Bozza mail pronta.
+- Aggiunte 3 righe alla legenda in `app/src/pages/AdminPage.tsx`; commit `d470a59`, merge `5895d57`, push OK, `0 0` vs `origin/main`.
+- Verifiche da `app/`: `npm test` (1932 legacy + 5104 costi correnti + costs + imballi), `npm run typecheck`, `npm run build` OK.
+- Stato DB live verificato in lettura: 120 config, 5 materiali, 3 colori, 12 capacità, 11 fasce, 5 profili, imballi fissi valorizzati, costi orari 40/20/15.
+- Documentazione allineata ai fatti: `README.md`, `docs/overview.md`, `docs/project/overview.md`, `docs/project/runbook.md`, `docs/project/project-status.json`, `docs/changelog.md`, `PROJECT_AI_NOTES.md`.
+- Deploy on-prem eseguito e verificato: legenda aggiornata in produzione su `http://listini.vetrodom.local` (immagine `5895d57-onprem`, HTTP 200); backup `listini-src-20261218.tgz` + tag `rollback-20261218`, swap e reload nginx OK.
+- Accesso Bettina completato: account esistente `b.solitodesolis@vetronaviglio.it` con `role: admin`; URL interno risolve e risponde HTTP 200; VPN aziendale già disponibile e password verificata dall'utente il 18/12. Nessun nuovo utente, nessun reset password, nessun cambio rete.
 
 ### Da fare / miglioramenti futuri
-- Ricevere Excel aggiornato da Federico con i fogli mancanti (PETG, PE PCR, BIOBASED × capacità inclusa 400 ml).
-- Ricevere conferma valore master color CUSTOM (già a 30, da ritoccare).
-- Account Rosanna Pezzion (`r.pezzoni@vetronaviglio.it`) da creare su Supabase Auth (nessun accesso al server da parte mia).
-- Invio manuale della mail a Federico (destinatario To: s.bonfanti@vetronaviglio.it; Cc: r.pezzoni@vetronaviglio.it).
-- Docs: `README.md` boilerplate Triathlon Starter ancora da allineare.
-- Rotazione anon key (esposta in chat 31/08): utente rigenera la legacy anon key in Dashboard → Project Settings → API e aggiorna il secret GitHub `SUPABASE_ANON_KEY`.
+- Migration `0008_prezzo_aggiornato_at.sql` NON applicata al DB live (colonna assente) → gate umano.
+- Ricevere Excel aggiornato da Federico e conferma costo master CUSTOM (oggi 30).
+- Account Rosanna Pezzion (`r.pezzoni@vetronaviglio.it`) da creare su Supabase Auth.
+- Invio manuale della mail a Federico e a Bettina (bozze in chat, nessun invio automatico).
+- Rotazione anon key (esposta in chat 31/08): rigenerare la legacy anon key e aggiornare il secret GitHub `SUPABASE_ANON_KEY`.
 - Nota sicurezza: la select REST su `imballo_fissi` risponde anche con anon key (RLS select non restrittiva).
 
-### Prossimo step operativo (non Git)
-- Invio mail a Federico con conferma risoluzione PETG, PE PCR e 400 ml.
-- Preparare il prospetto finale delle variazioni di prezzo per validazione cliente.
-- Incontro con cliente per validazione prototipo, scelta hosting e personalizzazioni (PDF, PETG/PE PCR, ruoli).
+### Prossimo step operativo
+- Confermare con l'utente ruolo di Bettina (admin vs commerciale) e indirizzo email, poi procedere con accesso rete + account e smoke test. Non toccare auth/deploy/infra/secrets senza conferma esplicita.

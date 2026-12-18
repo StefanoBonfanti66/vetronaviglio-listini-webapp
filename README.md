@@ -1,126 +1,47 @@
-# Triathlon Starter
+# Vetronaviglio — Listini Webapp
 
-Starter repository personale per avviare rapidamente nuovi progetti web con una base moderna già pronta.
+Web app per i commerciali Vetronaviglio: selezionano materiale, colore e capacità e ottengono i prezzi di vendita **allineato** e **rinfusa** per fascia di quantità, con login e pagina admin per gestire i dati di listino. Sostituisce la consultazione del foglio Excel `Nuovo Listino Plastica_06-2025_Rev01.xlsx`.
 
-## Quando usarlo
-Usa questo repository quando vuoi iniziare un nuovo progetto con:
-- React 19
-- TypeScript
-- Vite
-- TailwindCSS v4
-- Supabase
-- Vercel
+## Stack
 
-## Cosa include già
-- Bootstrap frontend Vite + React + TypeScript
-- Supabase client setup
-- GitHub Actions per CI, Deploy, CodeQL e notifiche Telegram
-- Guida di bootstrap e file di supporto per sessioni OpenCode
+- **Frontend:** React 19 + TypeScript + Vite + TailwindCSS v4
+- **Backend/DB/Auth:** Supabase **self-hosted on-prem** (`http://192.168.24.132:8000`, container `supabase-db`), Postgres con RLS; scritture riservate agli admin
+- **Deploy:** on-prem `http://listini.vetrodom.local` (`app-dev-01`, container `listini-webapp`, rete `intranet_proxy` + nginx)
+- **CI:** GitHub Actions (`npm test`, typecheck, build). Il vecchio deploy Vercel non è più la produzione.
 
-## Cosa non include ancora di default
-- ESLint configurato
-- Test framework (Vitest/Jest)
-- Branding finale del progetto, da personalizzare dopo il clone
-
-## Struttura
-- `app/` → applicazione frontend
-- `.env.example` → variabili ambiente di esempio
-- `AGENTS.md` → istruzioni operative per sessioni AI/OpenCode
-- `PROJECT_AI_NOTES.md` → note progetto
-
-## Setup
+## Setup locale
 
 ```bash
 cd app
-cp ../.env.example .env
 npm install
+cp ../.env.example .env.local
+# valorizzare VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY (non committare il file)
 npm run dev
 ```
 
-## Checklist nuovo progetto
-- Rinominare la repo GitHub
-- Aggiornare `app/package.json`
-- Configurare Supabase
-- Configurare Vercel
-- Aggiornare `.env`
-- Personalizzare `AGENTS.md`
-- Aggiornare `PROJECT_AI_NOTES.md`
+Il file `app/.env.local` è gitignored: nessuna chiave o password è presente nel repository.
 
-## Required GitHub Secrets
+## Verifiche
 
-Questo starter si aspetta i seguenti secret a livello repository per i workflow GitHub Actions inclusi di default:
+Da `app/`:
 
-- `TELEGRAM_BOT_TOKEN`  
-  Token del bot Telegram usato per inviare notifiche CI e Deploy.
+```bash
+npm test          # unit + 1932 check Excel legacy + 5104 check costi correnti + costs + imballi
+npm run typecheck
+npm run build
+```
 
-- `TELEGRAM_CHAT_ID`  
-  Chat o canale che riceverà le notifiche Telegram.
+## Struttura
 
-- `VERCEL_TOKEN`  
-  Token di accesso Vercel usato dal workflow `Deploy`.
+- `app/` — applicazione React/TypeScript
+- `supabase/migrations/` — migrazioni schema (0001–0010)
+- `supabase/seed/` — seed normalizzato (JSON + SQL)
+- `scripts/` — import Excel e generazione seed
+- `data/listini/` — Excel sorgente (gitignored)
+- `docs/` — documentazione operativa (indice: `docs/_INDEX.md`)
 
-- `VERCEL_ORG_ID`  
-  Organization id Vercel del progetto di destinazione.
+## Accesso
 
-- `VERCEL_PROJECT_ID`  
-  Project id Vercel associato alla repo.
+L'accesso richiede un account Supabase Auth creato sull'istanza on-prem. Il ruolo `admin` abilita la pagina "Gestione dati"; il ruolo `commerciale` solo la ricerca prezzi. Le credenziali non sono nel repository: per creare/resettare un account serve l'API Admin con chiave `service_role` e conferma umana (vedi `docs/project/runbook.md`).
 
-Se questi secret mancano, il comportamento dipende dal contesto:
-- **Telegram**: i workflow di notifica falliscono (i secret sono dichiarati `required` nel reusable).
-- **Vercel**: il workflow `Deploy` salta gli step di produzione senza fallire.
-- **CI**: non richiede alcun secret.
-
-## GitHub Actions workflow naming conventions
-
-Questo template riserva i seguenti nomi workflow:
-
-- `CI`  
-  Pipeline principale di continuous integration. Triggerata su push (main, develop, feat/*, fix/*) e su tutte le PR.
-
-- `Deploy`  
-  Pipeline di deploy production via Vercel CLI. Triggerata su push su main e manualmente via `workflow_dispatch`.
-
-Altri workflow reagiscono a questi nomi tramite `workflow_run`:
-
-- `Telegram CI Notify`  
-  Invia un messaggio Telegram quando il workflow `CI` termina.
-
-- `Telegram Deploy Notify`  
-  Invia un messaggio Telegram quando il workflow `Deploy` termina.
-
-Se rinomini `CI` o `Deploy`, devi aggiornare anche l'array `workflows` nei workflow Telegram relativi.
-
-## Default GitHub Actions included
-
-Questo starter include di default i seguenti workflow:
-
-- `CI`  
-  Pipeline CI Node-aware. Rileva automaticamente la presenza di `package.json` e salta gli step Node se il file non esiste ancora.
-
-- `Deploy`  
-  Pipeline di deploy production su Vercel. Parte solo quando:
-  - la repo contiene un `package.json`
-  - i secret Vercel richiesti sono presenti
-
-- `Telegram CI Notify`  
-  Ascolta gli eventi `workflow_run` del workflow `CI` e invia una notifica Telegram al completamento.
-
-- `Telegram Deploy Notify`  
-  Ascolta gli eventi `workflow_run` del workflow `Deploy` e invia una notifica Telegram al completamento.
-
-- `Telegram Notify Reusable`  
-  Workflow riutilizzabile che centralizza la logica di invio Telegram.
-
-- `CodeQL`  
-  Analisi di sicurezza CodeQL di GitHub. Eseguita su push/PR su main e settimanalmente (lunedì 04:00).
-
-- `Lint workflows`  
-  Esegue `yamllint` sui file in `.github/workflows` su push, pull request e `workflow_dispatch`.
-
-- `Telegram Test` / `Telegram Test Reusable`  
-  Workflow interni usati per validare l'integrazione Telegram.
-
-## Convenzioni
-- Branch `main` protetto
-- Usare feature branch e PR
-- Aprire una sessione con `opencode` e seguire `AGENTS.md`
+La webapp è raggiungibile solo dalla rete interna/VPN che risolve `listini.vetrodom.local`.

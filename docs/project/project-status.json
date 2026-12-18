@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-17T00:00:00.000Z",
+  "updated_at": "2026-12-18T00:00:00.000Z",
   "state": "active",
   "phase": "Validazione cliente",
-  "next_action": "Invio mail a Federico con conferma risoluzione PETG, PE PCR e 400 ml (destinatario To: s.bonfanti@vetronaviglio.it; Cc: r.pezzoni@vetronaviglio.it)."
+  "next_action": "Accesso Bettina completato (VPN aziendale già disponibile, password verificata il 18/12, ruolo admin). Prossimi: Excel aggiornato da Federico, conferma master CUSTOM, migration 0008 con gate umano."
 }

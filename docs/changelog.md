@@ -1,5 +1,14 @@
 # Changelog — Vetronaviglio Listini Webapp
 
+## 2026-12-18 — Chiarimento ricarico vendite + allineamento documentazione
+
+- **Domanda CEO (Bettina):** perché le prime 3 fasce mostrano "Ricarico vendite" 180/160/140 mentre il prezzo risultante è ×3,6. Verifica in lettura sull'Excel: le formule delle prime 3 righe sono `=U*2+(U*2*80/100)` e **non leggono** la colonna "Ricarico vendite"; dalle righe successive la formula usa `=U+U*AB/100` (85/80/75…). I valori 180/160/140 sono quindi residui storici dell'Excel, mai usati dalla formula.
+- **Modifica UI (3 righe in `app/src/pages/AdminPage.tsx`):** legenda "Ricarico vendite" integrata con la precisazione che con `doppio80` il campo della fascia non è applicato e il prezzo è sempre costo × 3,6 (+260%). Commit `d470a59`, merge `5895d57` del commit remoto `8747938` (snapshot costi correnti), push su `origin/main`; verifica finale `0 0`.
+- **Verifiche:** `npm test` (unit + 1932 legacy + 5104 costi correnti + costs + imballi), `npm run typecheck`, `npm run build` da `app/` — tutti OK.
+- **Stato DB live verificato in sola lettura via REST:** 120 `listino_configs`, 5 materiali, 3 colori, 12 capacità, 11 fasce, 5 profili, 4 costi imballo fissi valorizzati (0,00375/0,005/0,005/0,0075), costi orari globali 40/20/15, 3 righe in `price_change_log`. Schema 0001–0007/0009/0010 presente; **migrazione `0008_prezzo_aggiornato_at.sql` NON applicata** (colonna assente) → richiede gate umano.
+- **Documentazione riusata e aggiornata:** `README.md` (boilerplate → progetto reale), `docs/overview.md`, `docs/project/overview.md`, `docs/project/runbook.md` (test 5104, migrazioni, sezione accesso utenti), `docs/project/project-status.json`, `AGENTS.md` e `PROJECT_AI_NOTES.md`. Nessuna nuova cartella o workflow.
+- **Prossimo step:** accesso di Bettina dal portatile (DNS/VPN + account Supabase Auth, credenziali fuori repo), poi Excel aggiornato, master CUSTOM e migrazione 0008.
+
 ## 2026-10-26 — Costi imballo fissi (€/pezzo) editabili in admin
 
 - **Richiesta clienti:** email Federico "I: listini" (22/10) → "TI PASSO DUE VALORI FISSI (MA COMUNQUE MODIFICABILI) UNO PER ALLINEATO E UNO PER RINFUSA … DA SOMMARE A COSTI DIRETTI PRIMA DI RICARICO VENDITE FINALE", con fasce FINO A 125 ML / OLTRE 125 ML. Federico non ha ancora comunicato i valori.

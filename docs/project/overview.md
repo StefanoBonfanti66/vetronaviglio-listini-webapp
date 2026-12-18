@@ -6,9 +6,9 @@ Vista PM sintetica. Riferimento primario: [../overview.md](../overview.md).
 
 | Area | Stato |
 |---|---|
-| Commerciale | `validazione_cliente` — brief compilato, in attesa chiarimenti cliente (4 valori imballi, Excel aggiornato, config mancanti) |
-| Operativo | `produzione` — UI completa, motore prezzi testato (1932/1932), admin CRUD, deploy on-prem in produzione (http://listini.vetrodom.local) |
-| Amministrativo | `inattivo` — progetto gratuito |
+| Commerciale | `validazione_cliente` — brief compilato; in attesa Excel aggiornato, conferma master CUSTOM e appuntamento validazione. Chiarimento ricarico vendite inviato a Bettina via email (18/12) |
+| Operativo | `produzione` — UI completa, motore prezzi testato (1932 legacy + 5104 costi correnti), admin CRUD, 120 config, deploy on-prem in produzione (http://listini.vetrodom.local). Migration 0008 non ancora applicata (gate umano) |
+| Amministrativo | `inattivo` — progetto gratuito; accesso on-prem da gestire (account Supabase Auth) |
 
 ## Obiettivo MVP
 
@@ -20,9 +20,10 @@ Selettore materiale / colore / capacità → prezzi di vendita allineato e rinfu
 - Niente excel a runtime → pagina admin CRUD dedicata
 - 11 fasce quantità in tabella
 - Login richiesto (Supabase Auth)
-- Deploy GitHub + Vercel auto
+- Deploy on-prem in produzione (http://listini.vetrodom.local); il vecchio deploy Vercel non è più attivo
 - Plus: vista breakdown del calcolo prezzi
 - Stampa/export PDF del listino calcolato
+- [2026-11-17] Formato 400 ml: eredità dei parametri del 300/350 dello stesso materiale/colore (conferma Federico)
 
 ## Realizzato (2026-08-03/04)
 
@@ -36,6 +37,6 @@ Selettore materiale / colore / capacità → prezzi di vendita allineato e rinfu
 
 ## Prossimo passo
 
-1. Ottenere i 4 valori €/pezzo costi imballi da Federico, Excel aggiornato, config 400 ml/PETG/PE_PCR, ricarichi vendite, master color CUSTOM.
-2. Aggiornare i costi imballo in admin e preparare il prospetto finale delle variazioni di prezzo.
-3. Incontro cliente per validazione prototipo, scelta hosting e personalizzazioni (PDF, PETG/PE PCR, ruoli).
+1. Abilitare l'accesso di Bettina dal portatile: verificare raggiungibilità di `listini.vetrodom.local` dalla sua rete e creare/verificare il suo account Supabase Auth con ruolo adatto (conferma umana, credenziali fuori repo).
+2. Ottenere Excel aggiornato da Federico e conferma del costo master CUSTOM (oggi 30).
+3. Applicare la migration `0008_prezzo_aggiornato_at.sql` al DB live con gate umano, poi preparare il prospetto finale delle variazioni di prezzo e fissare l'incontro di validazione.

@@ -22,7 +22,7 @@ Istruzioni operative per lavorare sul progetto.
 3. Verificare il motore di calcolo contro i valori reali dell'excel:
 
 ```bash
-# unit + e2e legacy (1932/1932) + costi correnti (1936) + costs + imballi
+# unit + e2e legacy (1932/1932) + costi correnti (5104 su 116 config) + costs + imballi
 cd app && npm test
 
 # typecheck + build
@@ -50,8 +50,16 @@ npm run dev
 Deploy on-prem in produzione (26/10): http://listini.vetrodom.local su `app-dev-01` (container `listini-webapp`, rete `intranet_proxy`, proxy nginx con reload dopo lo swap).
 - Backup sorgenti: `tar` in `/opt/intranet/backups/`
 - Immagine rollback: `vetronaviglio/listini-webapp:rollback-20261026` + container `listini-webapp-old`
-- Migrazioni DB: applicate al DB live on-prem con gate umano (migrazioni 0001–0005 applicate; 0006 in attesa)
+- Migrazioni DB: applicate al DB live on-prem con gate umano. Schema verificato il 18/12: 0001–0007, 0009, 0010 presenti; **`0008_prezzo_aggiornato_at.sql` NON applicata** (colonna assente) → da applicare solo con gate umano.
 - Rollback: stop/rename container + `docker exec intranet-proxy nginx -s reload`
 - Smoke test: login, prezzi, sezione admin "Costi imballi".
+
+## Accesso utenti (on-prem)
+
+- L'app è raggiungibile solo dalla rete interna/VPN che risolve `listini.vetrodom.local`. La VPN aziendale è già disponibile; accesso di Bettina (`b.solitodesolis@vetronaviglio.it`, ruolo `admin`) verificato il 18/12 con password funzionante, senza reset o nuovi account.
+- Gli account vivono in Supabase Auth sull'istanza on-prem; i ruoli sono in `profiles.role` (`admin` per "Gestione dati", `commerciale` per la sola ricerca prezzi).
+- Creazione/reset password: via Admin API con chiave `service_role` (non presente nel repo) e **conferma umana**. Non scrivere password nei doc o nei commit.
+- Verifica post-accesso: login dal dispositivo target, presenza/assenza link "Gestione dati" in base al ruolo, prezzo `30 ML PP NBN` fascia 1 coerente con il listino.
+- Riferimenti operativi: APP-DB-01 `192.168.24.132` (SSH `stefano`, container `supabase-db`, DB `postgres`, utente `postgres`); APP-DEV-01 `192.168.24.70` (deploy). Non usare il vecchio IP `192.168.24.130`.
 
 Vedi `docs/bootstrap.md` per la procedura standard triathlon-starter.
