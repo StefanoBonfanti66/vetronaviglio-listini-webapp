@@ -36,8 +36,8 @@ ON CONFLICT (label) DO UPDATE SET peso_disegno_g = EXCLUDED.peso_disegno_g, sort
 
 INSERT INTO public.price_brackets (sort_order, da, fino, quantita_lotto, sfrido, ricarico_vendite, regola_vendita) VALUES
 (1, 1000, 2999, 2000, 0.1, 180, 'doppio80'),
-    (2, 3000, 4999, 4000, 0.1, 160, 'doppio80'),
-    (3, 5000, 9999, 7500, 0.07, 140, 'doppio80'),
+    (2, 3000, 4999, 4000, 0.1, 20, 'doppio20'),
+    (3, 5000, 9999, 7500, 0.07, 10, 'doppio10'),
     (4, 10000, 14999, 12500, 0.07, 85, 'percentuale'),
     (5, 15000, 19999, 17500, 0.07, 80, 'percentuale'),
     (6, 20000, 29999, 25000, 0.05, 75, 'percentuale'),

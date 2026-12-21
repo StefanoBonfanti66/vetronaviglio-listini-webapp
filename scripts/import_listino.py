@@ -104,8 +104,8 @@ def main() -> int:
     # --- price brackets (canonici, da 30ML PP NBN) ---
     brackets = [
         {"sort_order": 1, "da": 1000, "fino": 2999, "quantita_lotto": 2000, "sfrido": 0.1, "ricarico_vendite": 180, "regola_vendita": "doppio80"},
-        {"sort_order": 2, "da": 3000, "fino": 4999, "quantita_lotto": 4000, "sfrido": 0.1, "ricarico_vendite": 160, "regola_vendita": "doppio80"},
-        {"sort_order": 3, "da": 5000, "fino": 9999, "quantita_lotto": 7500, "sfrido": 0.07, "ricarico_vendite": 140, "regola_vendita": "doppio80"},
+        {"sort_order": 2, "da": 3000, "fino": 4999, "quantita_lotto": 4000, "sfrido": 0.1, "ricarico_vendite": 20, "regola_vendita": "doppio20"},
+        {"sort_order": 3, "da": 5000, "fino": 9999, "quantita_lotto": 7500, "sfrido": 0.07, "ricarico_vendite": 10, "regola_vendita": "doppio10"},
         {"sort_order": 4, "da": 10000, "fino": 14999, "quantita_lotto": 12500, "sfrido": 0.07, "ricarico_vendite": 85, "regola_vendita": "percentuale"},
         {"sort_order": 5, "da": 15000, "fino": 19999, "quantita_lotto": 17500, "sfrido": 0.07, "ricarico_vendite": 80, "regola_vendita": "percentuale"},
         {"sort_order": 6, "da": 20000, "fino": 29999, "quantita_lotto": 25000, "sfrido": 0.05, "ricarico_vendite": 75, "regola_vendita": "percentuale"},

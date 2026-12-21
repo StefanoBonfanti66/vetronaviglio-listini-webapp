@@ -48,7 +48,7 @@ export interface PriceBracket {
   quantita_lotto: number
   sfrido: number
   ricarico_vendite: number
-  regola_vendita: 'doppio80' | 'percentuale'
+  regola_vendita: 'doppio80' | 'doppio20' | 'doppio10' | 'percentuale'
 }
 
 export interface MachineParams {

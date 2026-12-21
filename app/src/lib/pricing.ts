@@ -25,7 +25,10 @@
 //   V/W/X/Z/AA: idem con parametri rinfusa -> costo unitario rinfusa
 //     (X = W + M + L + J, riusa attrezzaggio M dell'allineato)
 //     (Z: default X+X*ric; se rinfusaRicaricoDiv100 -> X+X*ric/100, come '1000ML PE COL')
-//   Prezzo = doppio80 ? U*2+(U*2*0.8) : U+U*ricarico_vendite/100
+//   Prezzo = doppio80 ? U*2+(U*2*0.8)
+//          = doppio20 ? U*2+(U*2*0.2)
+//          = doppio10 ? U*2+(U*2*0.1)
+//          :          U+U*ricarico_vendite/100
 
 export type MachineParams = {
   ore_uomo: number
@@ -78,7 +81,7 @@ export type BracketInput = {
   quantita_lotto: number
   sfrido: number
   ricarico_vendite: number
-  regola_vendita: 'doppio80' | 'percentuale'
+  regola_vendita: 'doppio80' | 'doppio20' | 'doppio10' | 'percentuale'
 }
 
 export type BracketResult = {
@@ -176,10 +179,16 @@ export function calcCostoImballoAlPezzo(
 export function calcPrezzoUnitario(
   costoUnitario: number,
   ricaricoVendite: number,
-  regola: 'doppio80' | 'percentuale',
+  regola: 'doppio80' | 'doppio20' | 'doppio10' | 'percentuale',
 ): number {
   if (regola === 'doppio80') {
     return costoUnitario * 2 + costoUnitario * 2 * 0.8
+  }
+  if (regola === 'doppio20') {
+    return costoUnitario * 2 + costoUnitario * 2 * 0.2
+  }
+  if (regola === 'doppio10') {
+    return costoUnitario * 2 + costoUnitario * 2 * 0.1
   }
   return costoUnitario + (costoUnitario * ricaricoVendite) / 100
 }
