@@ -104,4 +104,21 @@
 - **Accesso Bettina — verifica read-only (18/12, dopo autorizzazione "procediamo"):** confermati ruolo `admin` e email `b.solitodesolis@vetronaviglio.it`. Admin API (service_role letta senza stamparla dal container `supabase-envoy` su APP-DB-01) → 1 utente corrispondente, id `4b62c79d-25b4-4bb7-9690-7f3e7a97a4d5`, email confermata, non bannato, ultimo accesso `2026-12-17T16:08:58Z`. Profilo REST → `role: admin`, `full_name: system`. Verifica rete da questa macchina: `listini.vetrodom.local` risolve via DNS interno su `192.168.24.70` e risponde HTTP 200. Codice deployato: link "Gestione dati" visibile solo se `profile.role === 'admin'` (`Header.tsx`), guard admin su `/admin` (`App.tsx`). **Non creato alcun nuovo utente, non reset password, nessuna scrittura auth/DB.**
 - **Accesso Bettina — chiusura (18/12):** l'utente conferma che la VPN aziendale è già disponibile e che la password di `b.solitodesolis@vetronaviglio.it` funziona (testato da Stefano). Nessun reset, nessuna nuova credenziale, nessun cambio rete. Accesso admin considerato operativo; non sono serviti interventi aggiuntivi su auth/infra. Fuori rete/VPN l'app resta non raggiungibile, come già documentato in `README.md` e `docs/project/runbook.md`.
 
+## Sessione 2026-12-22 — Deploy on-prem ba851cd
+
+- **Deploy on-prem completato su `app-dev-01` (`192.168.24.70`):**
+  - `git pull --ff-only` da `5008ba3` a `ba851cd` (origin/main allineato)
+  - File non tracciati `0009` e `0010` spostati in `/tmp/listini-migrazioni-backup/`
+  - Modifiche locali messi da parte con `git stash`
+  - Build Docker riuscito: `vetronaviglio/listini-webapp:ba851cd-onprem` (sha256:90b47c05…)
+  - Swap container completato: `listini-webapp` punta ora all'immagine `ba851cd-onprem`
+  - Reload nginx su `intranet-proxy` OK
+  - Smoke test `http://listini.vetrodom.local/` → HTTP 200 ✅
+  - DB live su `app-db-01` già aggiornato con migration `0011` (ricarico vendite fasce 2-3)
+
+- **Prossimi step:**
+  - Verificare prezzi fasce 2 e 3 in produzione (doppio20 = ×2,4, doppio10 = ×2,2)
+  - Aggiornare `PROJECT_AI_NOTES.md` con eventuali feedback cliente
+  - (Opzionale) Creare utente Supabase Studio per accesso web diretto
+
 - [2026-12-21] **Modifica ricarico vendite fasce 2-3 su richiesta CEO**: fascia 2 (3.000→4.999) da `doppio80` (×3,6) a `doppio20` (×2,4, +140%); fascia 3 (5.000→9.999) da `doppio80` (×3,6) a `doppio10` (×2,2, +120%). Modificati: `app/src/lib/pricing.ts`, `app/src/lib/types.ts`, `scripts/import_listino.py`, `supabase/seed/listino_seed.json`, `supabase/seed/seed.sql`, nuova migration `supabase/migrations/0011_ricarico_vendite_doppio20_doppio10.sql`. Applicato al DB live on-prem (app-db-01 / 192.168.24.132): UPDATE righe `price_brackets` sort_order 2 e 3 + aggiornamento CHECK constraint. Verifica: `UPDATE 1` / `UPDATE 1`, tabella `price_brackets` allineata ai nuovi valori. PDF aggiornato in `/tmp/opencode/ricarico-vendite-schema.pdf`.
